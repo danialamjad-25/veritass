@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Search — Veritas{% endblock %}
+{% block content %}
+<div class="wrap search-wrap">
+  <p class="micro-label">Candidate Verification</p>
+  <h1 class="search-title">SEARCH THE RECORD</h1>
+  {% if error %}<div class="error-banner">{{ error }}</div>{% endif %}
+  <form id="search-form" method="post" action="/search" enctype="multipart/form-data"
+        class="slab slab-framed search-card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="adapter_mode" value="full">
+    <div class="tabs">
+      <button type="button" class="tab active" data-intake-tab="upload">Upload CV</button>
+      <button type="button" class="tab" data-intake-tab="paste">Paste CV Text</button>
+    </div>
+    <div data-intake-panel="upload">
+      <div class="drop-slab" id="drop-slab">
+        <p class="drop-title">DEPOSIT THE DOCUMENT</p>
+        <p class="muted">PDF, DOCX, or TXT · maximum 10 MB</p>
+        <input id="cv-file" type="file" name="cv_file" accept=".pdf,.docx,.txt">
+        <p id="file-label" class="mono muted"></p>
+      </div>
+    </div>
+    <div data-intake-panel="paste" hidden>
+      <label for="cv-text">CV Text</label>
+      <textarea id="cv-text" name="cv_text" rows="8"
+        placeholder="Paste the complete CV text, including contact details and any profile links or usernames."></textarea>
+    </div>
+    <label for="target-role">Target Role <span class="muted">(optional)</span></label>
+    <input id="target-role" name="target_role" placeholder="e.g. Senior Data Engineer">
+    <div class="check-row">
+      <input type="checkbox" id="purpose-confirmed" name="purpose_confirmed">
+      <label for="purpose-confirmed">I affirm a legitimate hiring-review purpose and confirm
+        the candidate has been notified prior to verification.</label>
+    </div>
+    <button class="btn search-button" id="intake-submit" type="submit" disabled>SEARCH</button>
+    <div id="ledger" class="ledger" hidden>
+      <p class="micro-label">Examination Ledger</p>
+      <ul id="ledger-rows" class="ledger-rows"></ul>
+      <p class="muted" id="ledger-note">Examination running…</p>
+    </div>
+  </form>
+</div>
+
+<aside class="drawer {% if open_panel == 'cases' %}open{% endif %}" id="cases-drawer"
+       aria-label="{% if user.is_admin %}All cases{% else %}My cases{% endif %}">
+  <div class="drawer-head">
+    <h2>{% if user.is_admin %}All Cases{% else %}My Cases{% endif %}</h2>
+    <button class="btn btn-ghost btn-small" type="button" data-close-drawer>Close</button>
+  </div>
+  <input id="case-filter" placeholder="Filter by name, case code, or owner">
+  <div class="case-list">
+  {% for case in cases %}
+    <div class="case-row" data-search="{{ (case.candidate_name ~ ' ' ~ case.case_code ~ ' ' ~ case.owner_email)|lower }}">
+      <div>
+        <strong>{{ case.candidate_name or "Unnamed candidate" }}</strong>
+        <span class="muted">· {{ case.target_role or "—" }}</span><br>
+        <span class="mono muted">{{ case.case_code }} · {{ case.created_at[:10] }}
+          {% if user.is_admin %}· Owner: {{ case.owner_email }}{% if case.owner_is_guest %} (guest){% endif %}{% endif %}
+          · {{ case.retention_label }}</span>
+      </div>
+      <span class="stamp {{ verdict_class(case.verdict) }}">{{ case.verdict }}</span>
+      <a class="btn btn-outline btn-small" href="/cases/{{ case.id }}/report">Open</a>
+      <form method="post" action="/cases/{{ case.id }}/delete" class="inline-form"
+            onsubmit="return confirm('Delete this case permanently?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-ghost btn-small" type="submit">Delete</button>
+      </form>
+    </div>
+  {% else %}
+    <p class="muted">No cases yet. Deposit a CV and press SEARCH.</p>
+  {% endfor %}
+  </div>
+</aside>
+
+<aside class="drawer {% if open_panel == 'settings' %}open{% endif %}" id="settings-drawer"
+       aria-label="Settings">
+  <div class="drawer-head">
+    <h2>Settings</h2>
+    <button class="btn btn-ghost btn-small" type="button" data-close-drawer>Close</button>
+  </div>
+  <form method="post" action="/settings">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="theme">Appearance</label>
+    <select id="theme" name="theme">
+      <option value="noir" {% if theme == 'noir' %}selected{% endif %}>Imperial Noir</option>
+      <option value="marble" {% if theme == 'marble' %}selected{% endif %}>Marble (light)</option>
+    </select>
+    <label for="retention">Retention (days before purge)</label>
+    <input id="retention" name="retention_days" type="number" min="7" max="365"
+           value="{{ settings.retention_days or 30 }}">
+    <h3>Search &amp; API Keys</h3>
+    <p class="muted">Keys are stored encrypted. Leave blank to keep the current value.
+       Without a search provider, declared profiles and public APIs are still
+       examined directly and web search is marked UNCHECKED.</p>
+    <label for="serper">Serper API Key {% if masked.serper %}<span class="mono muted">({{ masked.serper }})</span>{% endif %}</label>
+    <input id="serper" name="serper_key" type="password" autocomplete="off">
+    <label for="brave">Brave Search API Key {% if masked.brave %}<span class="mono muted">({{ masked.brave }})</span>{% endif %}</label>
+    <input id="brave" name="brave_key" type="password" autocomplete="off">
+    <label for="searxng">SearXNG Base URL</label>
+    <input id="searxng" name="searxng_url" placeholder="https://search.example.org"
+           value="{{ settings.searxng_url or '' }}">
+    <label for="exa">Exa API Key {% if masked.exa %}<span class="mono muted">({{ masked.exa }})</span>{% endif %}</label>
+    <input id="exa" name="exa_key" type="password" autocomplete="off">
+    <label for="github">GitHub Token {% if masked.github %}<span class="mono muted">({{ masked.github }})</span>{% endif %}</label>
+    <input id="github" name="github_token" type="password" autocomplete="off">
+    <button class="btn" type="submit" style="width:100%;margin-top:16px">Save Settings</button>
+  </form>
+  <button class="btn btn-ghost" id="purge-expired" type="button" style="width:100%;margin-top:10px">
+    Purge Expired Cases</button>
+  <p class="muted" id="purge-note"></p>
+</aside>
+<div class="drawer-scrim" data-close-drawer hidden></div>
+{% endblock %}

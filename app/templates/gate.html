@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Veritas — Candidate Verification{% endblock %}
+{% block content %}
+<section class="gate">
+  <svg class="gate-columns" viewBox="0 0 980 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M90 150 L490 30 L890 150"/><path d="M120 168 L490 58 L860 168"/>
+      <line x1="80" y1="190" x2="900" y2="190"/><line x1="80" y1="212" x2="900" y2="212"/>
+      {% for x in [140, 280, 420, 560, 700, 840] %}
+      <line x1="{{ x }}" y1="212" x2="{{ x }}" y2="560"/>
+      <line x1="{{ x - 12 }}" y1="212" x2="{{ x - 12 }}" y2="560"/>
+      <line x1="{{ x + 12 }}" y1="212" x2="{{ x + 12 }}" y2="560"/>
+      {% endfor %}
+    </g>
+  </svg>
+  <div class="gate-inner">
+    <h1 class="gate-wordmark">VERITAS</h1>
+    <p class="gate-sub">Candidate Verification</p>
+    <div class="slab slab-framed gate-card">
+      <div class="tabs">
+        <a class="tab {% if mode == 'login' %}active{% endif %}" href="/?mode=login">Sign In</a>
+        <a class="tab {% if mode == 'signup' %}active{% endif %}" href="/?mode=signup">Create Account</a>
+      </div>
+      {% if error %}<div class="error-banner">{{ error }}</div>{% endif %}
+      <form method="post" action="{% if mode == 'login' %}/login{% else %}/signup{% endif %}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% if mode == "signup" %}
+        <label for="name">Full Name</label>
+        <input id="name" name="name" required autocomplete="name">
+        <label for="company">Company <span class="muted">(optional)</span></label>
+        <input id="company" name="company" autocomplete="organization">
+        {% endif %}
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email">
+        <label for="password">Password</label>
+        <div class="password-row">
+          <input id="password" name="password" type="password" required
+                 autocomplete="{% if mode == 'login' %}current-password{% else %}new-password{% endif %}">
+          <button class="btn btn-ghost btn-small" type="button" data-show-password="password">Show</button>
+        </div>
+        <button class="btn gate-submit" type="submit">
+          {% if mode == "login" %}Sign In{% else %}Create Account{% endif %}</button>
+      </form>
+      <div class="gate-divider"><span>or</span></div>
+      <form method="post" action="/guest">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-outline gate-submit" type="submit">Continue as Guest</button>
+      </form>
+      <p class="muted gate-note">No account is required. Guest cases stay in their own session.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

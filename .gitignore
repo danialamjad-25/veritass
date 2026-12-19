@@ -1,0 +1,24 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+data/.secret_key
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Runtime data (local DB + uploaded CVs/portraits)
+data/veritas.db
+data/veritas.db-*
+*.db
+*.sqlite
+*.sqlite3
+data/uploads/*
+!data/uploads/.gitkeep
+
+# Vercel local link/state
+.vercel/

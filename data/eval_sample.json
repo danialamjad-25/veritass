@@ -1,0 +1,746 @@
+{
+  "cases": [
+    {
+      "id": "unique-1-tariq",
+      "group": "unique",
+      "true_persona_id": 1,
+      "identity": {
+        "full_name": "Tariq Mahmood",
+        "emails": [
+          "tariq.mahmood.research@gmail.com"
+        ],
+        "phones": [],
+        "city": "Lahore",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "Systems Limited",
+            "role": "Engineer",
+            "start": "2021-01",
+            "end": "Present",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "National University of Sciences and Technology",
+            "degree": "BSc",
+            "start": "2014",
+            "end": "2018"
+          }
+        ],
+        "projects": [
+          "Urdu speech corpus alignment thesis"
+        ],
+        "links": [
+          {
+            "url": "https://github.com/tariq-mahmood-ml",
+            "platform": "Github",
+            "source": "EMBEDDED HYPERLINK"
+          }
+        ],
+        "handles": [
+          "tariq-mahmood-ml"
+        ]
+      },
+      "personas": [
+        {
+          "name": "Tariq Mahmood",
+          "handle": "tariq-mahmood-ml",
+          "url": "https://github.com/tariq-mahmood-ml",
+          "email": "tariq.mahmood.research@gmail.com",
+          "city": "Lahore",
+          "country": "Pakistan",
+          "employer": "Systems Limited",
+          "university": "National University of Sciences and Technology",
+          "grad_year": 2018,
+          "project": "Urdu speech corpus alignment thesis",
+          "mutual_link": true,
+          "phash_dist": 1,
+          "source_group": "github"
+        },
+        {
+          "name": "Tariq Mahmood",
+          "handle": "tariq.m",
+          "url": "https://example.com/tariq",
+          "city": "Karachi",
+          "country": "Pakistan",
+          "employer": "Other Co",
+          "source_group": "search"
+        }
+      ]
+    },
+    {
+      "id": "unique-2-zeeshan",
+      "group": "unique",
+      "true_persona_id": 2,
+      "identity": {
+        "full_name": "Zeeshan Qureshi",
+        "emails": [
+          "zeeshan.qureshi.dev@gmail.com"
+        ],
+        "phones": [],
+        "city": "Islamabad",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "Arbisoft",
+            "role": "Engineer",
+            "start": "2021-01",
+            "end": "Present",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "COMSATS University",
+            "degree": "BSc",
+            "start": "2016",
+            "end": "2020"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": [
+          "zeeshan-qureshi-dev"
+        ]
+      },
+      "personas": [
+        {
+          "name": "Zeeshan Qureshi",
+          "handle": "zeeshan.q",
+          "city": "Lahore",
+          "country": "Pakistan",
+          "employer": "Unknown",
+          "source_group": "search"
+        },
+        {
+          "name": "Zeeshan Qureshi",
+          "handle": "zeeshan-qureshi-dev",
+          "email": "zeeshan.qureshi.dev@gmail.com",
+          "city": "Islamabad",
+          "country": "Pakistan",
+          "employer": "Arbisoft",
+          "university": "COMSATS University",
+          "grad_year": 2020,
+          "source_group": "github"
+        }
+      ]
+    },
+    {
+      "id": "unique-3-ayesha",
+      "group": "unique",
+      "true_persona_id": 1,
+      "identity": {
+        "full_name": "Ayesha Siddiqui",
+        "emails": [
+          "ayesha.siddiqui.data@gmail.com"
+        ],
+        "phones": [],
+        "city": "Karachi",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "10Pearls",
+            "role": "Engineer",
+            "start": "2021-01",
+            "end": "Present",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "University of Karachi",
+            "degree": "BSc",
+            "start": "2015",
+            "end": "2019"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": [
+          "ayesha-siddiqui-data"
+        ]
+      },
+      "personas": [
+        {
+          "name": "Ayesha Siddiqui",
+          "handle": "ayesha-siddiqui-data",
+          "email": "ayesha.siddiqui.data@gmail.com",
+          "city": "Karachi",
+          "country": "Pakistan",
+          "employer": "10Pearls",
+          "university": "University of Karachi",
+          "grad_year": 2019,
+          "phash_dist": 2,
+          "source_group": "github"
+        },
+        {
+          "name": "Ayesha Siddiqui",
+          "handle": "ayesha.s",
+          "city": "Dubai",
+          "country": "UAE",
+          "employer": "Retail Group",
+          "source_group": "search"
+        }
+      ]
+    },
+    {
+      "id": "common-1-ali-hassan",
+      "group": "common",
+      "true_persona_id": 2,
+      "identity": {
+        "full_name": "Ali Hassan",
+        "emails": [
+          "ali.hassan.dev90@gmail.com"
+        ],
+        "phones": [],
+        "city": "Lahore",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "Techlogix",
+            "role": "Engineer",
+            "start": "2021-01",
+            "end": "Present",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "University of Engineering and Technology",
+            "degree": "BSc",
+            "start": "2018",
+            "end": "2022"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": [
+          "ali-hassan-dev90"
+        ]
+      },
+      "personas": [
+        {
+          "name": "Ali Hassan",
+          "handle": "ali.hassan",
+          "city": "Karachi",
+          "country": "Pakistan",
+          "employer": "10Pearls",
+          "university": "National University of Computer and Emerging Sciences",
+          "grad_year": 2017,
+          "conflicting_degree": true,
+          "source_group": "search"
+        },
+        {
+          "name": "Ali Hassan",
+          "handle": "ali-hassan-dev90",
+          "city": "Lahore",
+          "country": "Pakistan",
+          "employer": "Techlogix",
+          "university": "University of Engineering and Technology",
+          "grad_year": 2022,
+          "source_group": "github"
+        },
+        {
+          "name": "Ali Hassan",
+          "handle": "ali.h",
+          "city": "Dubai",
+          "country": "UAE",
+          "employer": "Logistics",
+          "source_group": "search"
+        }
+      ]
+    },
+    {
+      "id": "common-2-ali-hassan",
+      "group": "common",
+      "true_persona_id": 2,
+      "identity": {
+        "full_name": "Ali Hassan",
+        "emails": [
+          "ali.hassan.dev91@gmail.com"
+        ],
+        "phones": [],
+        "city": "Karachi",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "Systems Limited",
+            "role": "Engineer",
+            "start": "2021-01",
+            "end": "Present",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "University of Karachi",
+            "degree": "BSc",
+            "start": "2017",
+            "end": "2021"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": [
+          "ali-hassan-dev91"
+        ]
+      },
+      "personas": [
+        {
+          "name": "Ali Hassan",
+          "handle": "ali.hassan",
+          "city": "Lahore",
+          "country": "Pakistan",
+          "employer": "Arbisoft",
+          "university": "University of the Punjab",
+          "grad_year": 2016,
+          "conflicting_degree": true,
+          "source_group": "search"
+        },
+        {
+          "name": "Ali Hassan",
+          "handle": "ali-hassan-dev91",
+          "city": "Karachi",
+          "country": "Pakistan",
+          "employer": "Systems Limited",
+          "university": "University of Karachi",
+          "grad_year": 2021,
+          "source_group": "github"
+        },
+        {
+          "name": "Ali Hassan",
+          "handle": "ali.h",
+          "city": "Dubai",
+          "country": "UAE",
+          "employer": "Logistics",
+          "source_group": "search"
+        }
+      ]
+    },
+    {
+      "id": "common-3-ali-hassan",
+      "group": "common",
+      "true_persona_id": 2,
+      "identity": {
+        "full_name": "Ali Hassan",
+        "emails": [
+          "ali.hassan.dev92@gmail.com"
+        ],
+        "phones": [],
+        "city": "Islamabad",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "Arbisoft",
+            "role": "Engineer",
+            "start": "2021-01",
+            "end": "Present",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "COMSATS University",
+            "degree": "BSc",
+            "start": "2019",
+            "end": "2023"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": [
+          "ali-hassan-dev92"
+        ]
+      },
+      "personas": [
+        {
+          "name": "Ali Hassan",
+          "handle": "ali.hassan",
+          "city": "Faisalabad",
+          "country": "Pakistan",
+          "employer": "Techlogix",
+          "university": "University of Engineering and Technology",
+          "grad_year": 2015,
+          "conflicting_degree": true,
+          "source_group": "search"
+        },
+        {
+          "name": "Ali Hassan",
+          "handle": "ali-hassan-dev92",
+          "city": "Islamabad",
+          "country": "Pakistan",
+          "employer": "Arbisoft",
+          "university": "COMSATS University",
+          "grad_year": 2023,
+          "source_group": "github"
+        },
+        {
+          "name": "Ali Hassan",
+          "handle": "ali.h",
+          "city": "Dubai",
+          "country": "UAE",
+          "employer": "Logistics",
+          "source_group": "search"
+        }
+      ]
+    },
+    {
+      "id": "sparse-1",
+      "group": "sparse",
+      "true_persona_id": 1,
+      "identity": {
+        "full_name": "Bilal Chaudhry",
+        "emails": [
+          "bilal.chaudhry.ops@gmail.com"
+        ],
+        "phones": [],
+        "city": "Multan",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "Packages Limited",
+            "role": "Engineer",
+            "start": "2021-01",
+            "end": "Present",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "Bahauddin Zakariya University",
+            "degree": "BSc",
+            "start": "2014",
+            "end": "2018"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": []
+      },
+      "personas": [
+        {
+          "name": "Bilal Chaudhry",
+          "city": "Multan",
+          "country": "Pakistan",
+          "employer": "Packages Limited",
+          "source_group": "search"
+        },
+        {
+          "name": "Bilal Chaudhry",
+          "city": "Karachi",
+          "country": "Pakistan",
+          "employer": "Unknown",
+          "source_group": "search"
+        }
+      ]
+    },
+    {
+      "id": "sparse-2",
+      "group": "sparse",
+      "true_persona_id": 1,
+      "identity": {
+        "full_name": "Fatima Zahra",
+        "emails": [
+          "fatima.zahra.design@gmail.com"
+        ],
+        "phones": [],
+        "city": "Lahore",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "Arbisoft",
+            "role": "Engineer",
+            "start": "2021-01",
+            "end": "Present",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "University of the Punjab",
+            "degree": "BSc",
+            "start": "2017",
+            "end": "2021"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": []
+      },
+      "personas": [
+        {
+          "name": "Fatima Zahra",
+          "city": "Lahore",
+          "country": "Pakistan",
+          "employer": "Arbisoft",
+          "source_group": "search"
+        },
+        {
+          "name": "Fatima Zahra",
+          "city": "Karachi",
+          "country": "Pakistan",
+          "employer": "Unknown",
+          "source_group": "search"
+        }
+      ]
+    },
+    {
+      "id": "sparse-3",
+      "group": "sparse",
+      "true_persona_id": 1,
+      "identity": {
+        "full_name": "Usman Tariq",
+        "emails": [
+          "usman.tariq.cloud@gmail.com"
+        ],
+        "phones": [],
+        "city": "Rawalpindi",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "Systems Limited",
+            "role": "Engineer",
+            "start": "2021-01",
+            "end": "Present",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "COMSATS University",
+            "degree": "BSc",
+            "start": "2016",
+            "end": "2020"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": []
+      },
+      "personas": [
+        {
+          "name": "Usman Tariq",
+          "city": "Rawalpindi",
+          "country": "Pakistan",
+          "employer": "Systems Limited",
+          "source_group": "search"
+        },
+        {
+          "name": "Usman Tariq",
+          "city": "Karachi",
+          "country": "Pakistan",
+          "employer": "Unknown",
+          "source_group": "search"
+        }
+      ]
+    },
+    {
+      "id": "contradiction-1-stolen-photo",
+      "group": "contradiction",
+      "true_persona_id": 2,
+      "identity": {
+        "full_name": "Sara Nadeem",
+        "emails": [
+          "sara.nadeem.pm@gmail.com"
+        ],
+        "phones": [],
+        "city": "Berlin",
+        "country": "Germany",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "ApexGrid Labs",
+            "role": "Senior Product Manager",
+            "start": "2023-01",
+            "end": "2024-06",
+            "mode": "On-site",
+            "country": "Germany"
+          },
+          {
+            "org": "Daraz",
+            "role": "Product Manager",
+            "start": "2023-10",
+            "end": "2024-07",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "Lahore University of Management Sciences",
+            "degree": "BSc",
+            "start": "2013",
+            "end": "2017"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": []
+      },
+      "personas": [
+        {
+          "name": "Elena Novak",
+          "handle": "elena.novak",
+          "city": "Berlin",
+          "country": "Germany",
+          "phash_dist": 0,
+          "source_group": "instagram"
+        },
+        {
+          "name": "Sara Nadeem",
+          "handle": "sara.nadeem.pm",
+          "city": "Berlin",
+          "country": "Germany",
+          "employer": "ApexGrid Labs",
+          "university": "Lahore University of Management Sciences",
+          "grad_year": 2017,
+          "source_group": "linkedin"
+        }
+      ]
+    },
+    {
+      "id": "contradiction-2-timeline",
+      "group": "contradiction",
+      "true_persona_id": 1,
+      "identity": {
+        "full_name": "Hassan Raza",
+        "emails": [
+          "hassan.raza.eng@gmail.com"
+        ],
+        "phones": [],
+        "city": "Lahore",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "Techlogix",
+            "role": "Engineer",
+            "start": "2022-01",
+            "end": "2024-01",
+            "mode": "On-site",
+            "country": "Pakistan"
+          },
+          {
+            "org": "Berlin Systems",
+            "role": "Engineer",
+            "start": "2022-06",
+            "end": "2023-12",
+            "mode": "On-site",
+            "country": "Germany"
+          }
+        ],
+        "education": [
+          {
+            "institution": "University of Engineering and Technology",
+            "degree": "BSc",
+            "start": "2015",
+            "end": "2019"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": []
+      },
+      "personas": [
+        {
+          "name": "Hassan Raza",
+          "email": "hassan.raza.eng@gmail.com",
+          "city": "Lahore",
+          "country": "Pakistan",
+          "employer": "Techlogix",
+          "university": "University of Engineering and Technology",
+          "grad_year": 2019,
+          "source_group": "github"
+        },
+        {
+          "name": "Hassan Raza",
+          "city": "Berlin",
+          "country": "Germany",
+          "employer": "Berlin Systems",
+          "timeline_impossibility": true,
+          "source_group": "search"
+        }
+      ]
+    },
+    {
+      "id": "contradiction-3-domain",
+      "group": "contradiction",
+      "true_persona_id": 2,
+      "identity": {
+        "full_name": "Ahmed Khan",
+        "emails": [
+          "ahmed.khan.swe@gmail.com"
+        ],
+        "phones": [],
+        "city": "Lahore",
+        "country": "Pakistan",
+        "current_title": "Engineer",
+        "employers": [
+          {
+            "org": "Arbisoft",
+            "role": "Engineer",
+            "start": "2021-01",
+            "end": "Present",
+            "mode": "On-site",
+            "country": "Pakistan"
+          }
+        ],
+        "education": [
+          {
+            "institution": "University of the Punjab",
+            "degree": "BSc",
+            "start": "2016",
+            "end": "2020"
+          }
+        ],
+        "projects": [],
+        "links": [],
+        "handles": [
+          "ahmed-khan-swe92"
+        ]
+      },
+      "personas": [
+        {
+          "name": "Ahmed Khan",
+          "city": "Lahore",
+          "country": "Pakistan",
+          "employer": "City Hospital",
+          "domain": "Cardiology",
+          "incompatible_domain": true,
+          "source_group": "search"
+        },
+        {
+          "name": "Ahmed Khan",
+          "handle": "ahmed-khan-swe92",
+          "email": "ahmed.khan.swe@gmail.com",
+          "city": "Lahore",
+          "country": "Pakistan",
+          "employer": "Arbisoft",
+          "university": "University of the Punjab",
+          "grad_year": 2020,
+          "source_group": "github"
+        }
+      ]
+    }
+  ]
+}

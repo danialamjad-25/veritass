@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Candidate Confirmation — Veritas{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:760px">
+  <div class="slab slab-framed" style="margin-top:56px;padding:48px">
+    <p class="micro-label">Candidate Confirmation</p>
+    {% if invalid %}
+    <h1 style="font-family:Cinzel,Georgia,serif;letter-spacing:.1em;font-size:30px">
+      THIS LINK IS NO LONGER VALID</h1>
+    <p class="secondary">The confirmation link has expired or was not recognised.
+       Contact the hiring team for a new link.</p>
+    {% else %}
+    <h1 style="font-family:Cinzel,Georgia,serif;letter-spacing:.1em;font-size:30px">
+      CONFIRM YOUR RECORD</h1>
+    <p class="secondary">{{ case.candidate_name }} · Case
+       <span class="mono">{{ case.case_code }}</span></p>
+    <p class="secondary">The hiring team could not settle the items below from public sources.
+       Confirm what belongs to you and add any explanation that would help. Nothing here is a
+       judgment; it is a request for your own record, in your own words.</p>
+    {% if completed_at %}
+    <div class="notice-banner">Confirmation received and sealed at
+      <span class="mono">{{ completed_at }}</span>. Thank you.</div>
+    {% endif %}
+    {% if demo_code %}
+    <div class="notice-banner">A confirmation code has been issued. Enter the code
+      sent to you by the hiring team below.</div>
+    {% endif %}
+    <form method="post" action="/verify/{{ token }}">
+      {% for item in items %}
+      <div style="border-top:1px solid var(--rule);padding:20px 0">
+        <p><strong>{{ item.label }}</strong>
+          {% if item.status == 'confirmed' %}
+          <span class="stamp stamp-tyrian">Verified (Self-Attested)</span>{% endif %}</p>
+        {% if item.kind == 'email_otp' and item.status != 'confirmed' %}
+          <p class="secondary">Request a six-digit code, then enter it below to confirm control
+             of the declared email address.</p>
+          <p><button class="btn btn-outline btn-small" type="submit" name="action" value="send_otp">
+             Send Confirmation Code</button></p>
+          <label for="otp">Six-Digit Code</label>
+          <input id="otp" name="otp_code" inputmode="numeric" autocomplete="one-time-code"
+                 style="max-width:220px">
+        {% elif item.status != 'confirmed' %}
+          <label for="item-{{ item.id }}">Your Response</label>
+          <textarea id="item-{{ item.id }}" name="item_{{ item.id }}" rows="3"
+            placeholder="{% if item.kind == 'profile_url' %}Paste the profile URL that belongs to you{% else %}Add your explanation{% endif %}"></textarea>
+        {% else %}
+          <p class="secondary mono">{{ item.response }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <button class="btn" type="submit" name="action" value="submit" style="width:100%">
+        Submit Confirmation</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

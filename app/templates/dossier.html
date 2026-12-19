@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+{% block title %}Dossier {{ case.case_code }} — Veritas{% endblock %}
+{% block content %}
+{% set primary_photo = photo_checks[0] if photo_checks else None %}
+<div class="verdict-header">
+  <div class="wrap verdict-in">
+    <div class="verdict-photos">
+      <figure>
+        {% if primary_photo and primary_photo.cv_photo and not redacted %}
+        <img src="{{ primary_photo.cv_photo }}" alt="CV portrait">
+        {% else %}<div class="photo-empty">CV</div>{% endif %}
+        <figcaption>CV Photo</figcaption>
+      </figure>
+      <figure>
+        {% if primary_photo and primary_photo.other_photo and not redacted %}
+        <img src="{{ primary_photo.other_photo }}" alt="Found profile photo">
+        {% else %}<div class="photo-empty">—</div>{% endif %}
+        <figcaption>Profile Photo</figcaption>
+      </figure>
+    </div>
+    <div class="verdict-main">
+      <p class="micro-label">{{ case.case_code }}{% if redacted %} · Redacted Hiring View{% endif %}</p>
+      <h1>{{ identity.full_name or case.candidate_name or "Unnamed candidate" }}</h1>
+      <p class="secondary">{{ identity.current_title or case.target_role }}
+        {% if identity.city %}· {{ identity.city }}{% endif %}{% if identity.country %}, {{ identity.country }}{% endif %}</p>
+      <p class="photo-stamp-line">Photo: <strong>{{ photo_stamp }}</strong>
+        <span class="muted">· Image comparison checks file similarity, not biometric identity. Confirm visually.</span></p>
+    </div>
+    <div class="verdict-metrics">
+      <span class="stamp stamp-large {{ verdict_class(case.verdict) }}">{{ case.verdict }}</span>
+      <div class="metric"><span class="lbl">Evidence Strength</span>
+        <span class="val">{{ "%+.1f"|format(case.confidence_bits) }} bits · {{ case.source_groups }} source group(s)</span></div>
+      <div class="metric"><span class="lbl">Check Coverage</span>
+        <span class="val">{{ checks_completed }}/{{ checks_total }} checks completed ({{ case.coverage_pct }}%)</span></div>
+      <div class="verdict-actions">
+        {% if redacted %}
+        <a class="btn btn-ghost btn-small" href="/cases/{{ case.id }}/report">Full View</a>
+        {% else %}
+        <a class="btn btn-ghost btn-small" href="/cases/{{ case.id }}/report?redacted=1">Redacted View</a>
+        {% endif %}
+        <a class="btn btn-outline btn-small" href="/api/cases/{{ case.id }}/export/json">Export JSON</a>
+      </div>
+    </div>
+  </div>
+  {% if case.status != 'complete' %}
+  <div class="wrap"><div class="ledger" id="dossier-ledger" data-case="{{ case.id }}">
+    <p class="micro-label">Examination Ledger — running</p>
+    <ul class="ledger-rows" id="ledger-rows">
+      {% for run in runs %}<li><span class="pill pill-{{ run.status|lower }}">{{ run.status }}</span>
+        {{ run.adapter }} <span class="muted">{{ run.reason }}</span></li>{% endfor %}
+    </ul>
+  </div></div>
+  {% endif %}
+</div>
+
+<div class="wrap dossier-wrap">
+  <p class="brief">{{ case.brief }}</p>
+  <nav class="dossier-tabs" role="tablist">
+    <button type="button" class="dtab active" data-dtab="identity">I. Identity &amp; Photos</button>
+    <button type="button" class="dtab" data-dtab="accounts">II. Accounts &amp; Evidence</button>
+    <button type="button" class="dtab" data-dtab="claims">III. Claims &amp; Timeline</button>
+    <button type="button" class="dtab" data-dtab="contacts">IV. Contacts &amp; Actions</button>
+  </nav>
+
+  <section class="dtab-panel" id="tab-identity">
+    <div class="grid-2">
+      <div class="slab">
+        <h2 class="chapter">Identity Fingerprint</h2>
+        <div class="kv">
+          <div>Full Name</div><div>{{ identity.full_name or "—" }}</div>
+          <div>Name Variants</div><div>{{ identity.name_variants|join(' · ') if identity.name_variants else '—' }}</div>
+          <div>Title</div><div>{{ identity.current_title or '—' }}</div>
+          <div>Location</div><div>{{ identity.city or '—' }}{% if identity.country %}, {{ identity.country }}{% endif %}</div>
+          <div>Employers</div><div>{% for emp in identity.employers %}{{ emp.role }} at {{ emp.org }} ({{ emp.start }} – {{ emp.end }})<br>{% else %}—{% endfor %}</div>
+          <div>Education</div><div>{% for edu in identity.education %}{{ edu.degree }}, {{ edu.institution }} ({{ edu.start }} – {{ edu.end }})<br>{% else %}—{% endfor %}</div>
+          <div>Projects</div><div>{{ identity.projects|join(' · ') if identity.projects else '—' }}</div>
+          <div>Skills</div><div>{{ identity.skills|join(', ') if identity.skills else '—' }}</div>
+          <div>Document SHA-256</div><div class="mono small">{{ case.file_sha256 }}</div>
+        </div>
+        {% if not redacted %}
+        <button class="btn btn-ghost btn-small" type="button" data-toggle-edit>Edit &amp; Re-Run</button>
+        <form id="edit-identity" method="post" action="/cases/{{ case.id }}/review" hidden>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>Full Name</label><input name="full_name" value="{{ identity.full_name or '' }}">
+          <label>Name Variants (comma separated)</label>
+          <input name="name_variants" value="{{ identity.name_variants|join(', ') if identity.name_variants else '' }}">
+          <label>Emails</label><input name="emails" value="{{ identity.emails|join(', ') if identity.emails else '' }}">
+          <label>Phones</label><input name="phones" value="{{ identity.phones|join(', ') if identity.phones else '' }}">
+          <div class="grid-2">
+            <div><label>City</label><input name="city" value="{{ identity.city or '' }}"></div>
+            <div><label>Country</label><input name="country" value="{{ identity.country or '' }}"></div>
+          </div>
+          <label>Title</label><input name="current_title" value="{{ identity.current_title or '' }}">
+          {% for emp in identity.employers %}
+          <div class="edit-row">
+            <input name="emp_role" value="{{ emp.role }}" placeholder="Role">
+            <input name="emp_org" value="{{ emp.org }}" placeholder="Organisation">
+            <input name="emp_start" value="{{ emp.start }}" placeholder="YYYY-MM">
+            <input name="emp_end" value="{{ emp.end }}" placeholder="YYYY-MM / Present">
+            <select name="emp_mode">
+              {% for m in ["On-site","Remote","Part-Time","Hybrid","Contract"] %}
+              <option {% if emp.mode == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+            </select>
+            <input name="emp_country" value="{{ emp.country or '' }}" placeholder="Country">
+          </div>
+          {% endfor %}
+          {% for edu in identity.education %}
+          <div class="edit-row">
+            <input name="edu_degree" value="{{ edu.degree }}" placeholder="Degree">
+            <input name="edu_institution" value="{{ edu.institution }}" placeholder="Institution">
+            <input name="edu_start" value="{{ edu.start }}" placeholder="YYYY">
+            <input name="edu_end" value="{{ edu.end }}" placeholder="YYYY">
+          </div>
+          {% endfor %}
+          <label>Projects (one per line)</label>
+          <textarea name="projects" rows="3">{{ identity.projects|join('\n') if identity.projects else '' }}</textarea>
+          <label>Skills</label><input name="skills" value="{{ identity.skills|join(', ') if identity.skills else '' }}">
+          {% for link in identity.links %}
+          <div class="edit-row">
+            <input name="link_platform" value="{{ link.platform }}">
+            <input name="link_url" value="{{ link.url }}">
+            <input type="hidden" name="link_source" value="{{ link.source }}">
+          </div>
+          {% endfor %}
+          <button class="btn" type="submit">Save &amp; Re-Run Examination</button>
+        </form>
+        {% endif %}
+      </div>
+
+      <div>
+        <div class="slab">
+          <h2 class="chapter">Profiles</h2>
+          <table><tbody>
+          {% for row in profile_rows %}
+            <tr>
+              <td><strong>{{ row.platform }}</strong></td>
+              <td>{% if row.state == 'link' %}In CV
+                  {% elif row.state == 'username' %}Username in CV
+                  {% elif row.found %}Cross-searched · {{ row.found_count }} found
+                  {% elif row.search_status == 'UNCHECKED' %}Search blocked
+                  {% else %}Searched · none found{% endif %}
+                  {% if row.username %}<br><span class="mono muted">@{{ row.username }}</span>{% endif %}
+                  {% for cand in row.found or [] %}
+                  <br>{% if cand.avatar_url %}<img class="avatar" src="{{ cand.avatar_url }}" alt="">{% endif %}
+                  {{ cand.name }}{% if cand.handle %} <span class="mono muted">@{{ cand.handle }}</span>{% endif %}
+                  <span class="tag">{{ cand.confidence or 'Possible' }}</span>
+                  {% if cand.anchor_hits %}<br><span class="secondary">+ {{ cand.anchor_hits|join(' · ') }}</span>{% endif %}
+                  {% endfor %}</td>
+              <td style="text-align:right">
+                {% if row.url %}
+                <a class="btn btn-outline btn-small" href="{{ row.url }}" target="_blank" rel="noopener">Open Account</a>
+                {% elif row.found %}
+                <a class="btn btn-outline btn-small" href="{{ row.found[0].url }}" target="_blank" rel="noopener">Open Account</a>
+                {% endif %}</td>
+            </tr>
+          {% else %}
+            <tr><td class="muted">Redacted.</td></tr>
+          {% endfor %}
+          </tbody></table>
+        </div>
+
+        <div class="slab">
+          <h2 class="chapter">Photo Cross-Check</h2>
+          {% for pc in photo_checks %}
+          <p><strong>{{ pc.label }}</strong> —
+             <span class="stamp {{ 'stamp-laurel' if pc.result == 'EXACT_REUSE' else 'stamp-ochre' if pc.result == 'VISUALLY_SIMILAR' else 'stamp-crimson' if pc.result == 'DIFFERENT_IMAGE' else 'stamp-ash' }}">
+             {{ {'EXACT_REUSE':'Same Photo / Duplicate','VISUALLY_SIMILAR':'Alike (Visually Similar)','DIFFERENT_IMAGE':'Different Photos (Verify Visually)','NO_CV_PHOTO':'No Photo in CV'}.get(pc.result, 'UNCHECKED') }}</span></p>
+          <div class="photo-compare">
+            <figure>{% if pc.cv_photo %}<img src="{{ pc.cv_photo }}" alt="CV portrait">{% else %}<div class="photo-empty">No CV photo</div>{% endif %}
+              <figcaption>CV Portrait</figcaption></figure>
+            <figure>{% if pc.other_photo %}<img src="{{ pc.other_photo }}" alt="Profile photo">{% else %}<div class="photo-empty">No profile photo</div>{% endif %}
+              <figcaption>Profile Photo</figcaption></figure>
+          </div>
+          <p class="mono small">{{ pc.quality }}</p>
+          <p>Human determination:
+            <span id="photo-verdict-{{ pc.id }}" class="mono">{{ pc.human_verdict or 'pending' }}</span>
+            <button class="btn btn-ghost btn-small" data-case="{{ case.id }}" data-photo-adjudicate="{{ pc.id }}" data-verdict="same">Confirm Match</button>
+            <button class="btn btn-ghost btn-small" data-case="{{ case.id }}" data-photo-adjudicate="{{ pc.id }}" data-verdict="different">Different Person</button>
+            <button class="btn btn-ghost btn-small" data-case="{{ case.id }}" data-photo-adjudicate="{{ pc.id }}" data-verdict="inconclusive">Uncertain</button>
+          </p>
+          {% else %}
+          <p class="muted">Photo cross-check unavailable in this view.</p>
+          {% endfor %}
+          <p class="muted">Image comparison checks file similarity, not biometric identity. Confirm visually.</p>
+          {% if not redacted %}
+          <form id="photo-upload" data-case="{{ case.id }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label>Add Photo for Comparison</label>
+            <div class="photo-upload-row">
+              <select name="kind">
+                <option value="profile">Profile photo</option>
+                <option value="cv">CV portrait</option>
+              </select>
+              <input type="file" name="photo_file" accept="image/*" required>
+              <button class="btn btn-outline btn-small" type="submit">Compare</button>
+            </div>
+            <p class="muted" id="photo-upload-note"></p>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dtab-panel" id="tab-accounts" hidden>
+    <div class="slab">
+      <h2 class="chapter">Accounts &amp; Evidence</h2>
+      {% for cluster in clusters %}
+      <div class="cluster">
+        <h3>{{ cluster.label }} <span class="mono muted">{{ "%+.1f"|format(cluster.score_bits) }} bits</span></h3>
+        {% for member in cluster.members %}
+        <div class="member">
+          {% if member.avatar_url and not redacted %}<img class="avatar" src="{{ member.avatar_url }}" alt="">{% endif %}
+          <div>
+            <strong>{{ member.name }}</strong>
+            {% if member.handle %}<span class="mono muted">@{{ member.handle }}</span>{% endif %}
+            · {{ member.platform or '' }}
+            {% if member.city %}· {{ member.city }}{% endif %}
+            {% if member.employer %}· {{ member.employer }}{% endif %}
+            {% if member.declared %}<span class="tag">In CV</span>
+            {% elif member.confidence %}<span class="tag">{{ member.confidence }}</span>{% endif %}
+            {% if member.photo_stamp %}<span class="tag">Photo: {{ member.photo_stamp }}</span>{% endif %}
+            {% if member.bio %}<p class="secondary">{{ member.bio }}</p>{% endif %}
+            {% if member.anchor_hits %}<p class="secondary">+ {{ member.anchor_hits|join(' · ') }}</p>{% endif %}
+            {% if member.anchor_misses %}<p class="secondary muted">− {{ member.anchor_misses|join(' · ') }}</p>{% endif %}
+            {% if member.score and member.score.signals %}
+            <ul class="signals">{% for signal in member.score.signals %}
+              <li class="{{ 'pos' if signal.delta >= 0 else 'neg' }}">{{ signal.label }}
+                <span class="mono">({{ "%+.1f"|format(signal.delta) }})</span></li>
+            {% endfor %}</ul>
+            {% endif %}
+          </div>
+          {% if member.url and not redacted %}
+          <a class="btn btn-outline btn-small" href="{{ member.url }}" target="_blank" rel="noopener">Open Account</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">No profiles found. See Execution Record.</p>
+      {% endfor %}
+      {% if why_not %}
+      <h3>Why Not #2?</h3>
+      <table><thead><tr><th>Separating Fact</th><th>Primary</th><th>Runner-Up</th><th>Delta</th></tr></thead>
+      <tbody>{% for diff in why_not %}
+        <tr><td>{{ diff.field }}</td><td>{{ diff.primary }}</td><td>{{ diff.runner_up }}</td>
+            <td class="mono">{{ "%+.1f"|format(diff.delta_bits) }} bits</td></tr>
+      {% endfor %}</tbody></table>
+      {% endif %}
+      {% for pair in cannot_link_pairs %}
+      <p class="secondary"><span class="tag">Cannot-Link</span> {{ pair.a }} ≠ {{ pair.b }} — {{ pair.reasons|join('; ') }}</p>
+      {% endfor %}
+    </div>
+    <div class="slab">
+      <h2 class="chapter">Execution Record</h2>
+      <table><thead><tr><th>#</th><th>Check</th><th>Query</th><th>Result</th><th>Reason</th></tr></thead>
+      <tbody>{% for run in runs %}
+        <tr><td class="mono">{{ run.seq }}</td><td>{{ run.adapter }}</td>
+            <td class="mono small">{{ run.query }}</td>
+            <td><span class="pill pill-{{ run.status|lower }}">{{ run.status }}</span></td>
+            <td class="secondary">{{ run.reason }}</td></tr>
+      {% else %}<tr><td colspan="5" class="muted">Examination has not recorded checks yet.</td></tr>
+      {% endfor %}</tbody></table>
+      <button class="btn btn-ghost btn-small" id="rerun-unchecked" data-case="{{ case.id }}">Re-run Examination</button>
+    </div>
+  </section>
+
+  <section class="dtab-panel" id="tab-claims" hidden>
+    <div class="slab">
+      <h2 class="chapter">Timeline</h2>
+      <div class="timeline">
+      {% for bar in timeline_bars %}
+        <div class="tl-row">
+          <div class="tl-label">{{ bar.label }}<br><span class="muted">{{ bar.sub }}</span></div>
+          <div class="tl-track"><div class="tl-bar {{ bar.kind }}{% if case.hard_flags and bar.kind == 'work' %} conflict{% endif %}"
+               style="left:{{ bar.left }}%;width:{{ bar.width }}%"></div></div>
+          {% if bar.kind == 'work' and not redacted %}
+          <div class="tl-actions">
+            {% set emp_index = loop.index0 %}
+            <button class="btn btn-ghost btn-small" data-case="{{ case.id }}"
+                    data-emp-index="{{ emp_index }}" data-emp-mode="Remote">Mark Remote</button>
+            <button class="btn btn-ghost btn-small" data-case="{{ case.id }}"
+                    data-emp-index="{{ emp_index }}" data-emp-mode="Part-Time">Mark Part-Time</button>
+            <button class="btn btn-ghost btn-small" data-case="{{ case.id }}"
+                    data-emp-index="{{ emp_index }}" data-emp-mode="On-site">On-site</button>
+          </div>
+          {% endif %}
+        </div>
+      {% else %}<p class="muted">No dated roles or education were extracted.</p>
+      {% endfor %}
+      </div>
+      <p class="muted" id="mode-note"></p>
+      <h3>Contradictions</h3>
+      <table><thead><tr><th>Flag</th><th>Grade</th><th>Detail</th><th>Reply</th></tr></thead>
+      <tbody>{% for flag in contradictions %}
+        <tr><td class="mono small">{{ flag.kind }}</td>
+            <td>{% if flag.severity == 'CONTRADICTION' %}<span class="stamp stamp-crimson">Critical</span>
+                {% else %}<span class="stamp stamp-ash">Clarify</span>{% endif %}</td>
+            <td class="secondary">{{ flag.detail }}</td>
+            <td><input type="checkbox" data-case="{{ case.id }}" data-reply-toggle="{{ flag.id }}"
+                       {% if flag.include_in_reply %}checked{% endif %}></td></tr>
+      {% else %}<tr><td colspan="4" class="muted">No contradictions recorded. The timeline is internally consistent.</td></tr>
+      {% endfor %}</tbody></table>
+    </div>
+    <div class="slab">
+      <h2 class="chapter">Claims Ledger</h2>
+      <table><thead><tr><th>Claim</th><th>Category</th><th>Evidence</th><th>Verdict</th><th>Adjudicate</th></tr></thead>
+      <tbody>{% for claim in claims %}
+        <tr><td>{{ claim.claim }}</td><td>{{ claim.category }}</td>
+            <td class="secondary">{{ claim.evidence }}</td>
+            <td><span class="stamp {{ verdict_class(claim.verdict) }}">{{ claim.verdict }}</span></td>
+            <td class="nowrap"><span id="claim-adjudication-{{ claim.id }}" class="mono muted">{{ claim.adjudication }}</span><br>
+              <button class="btn btn-ghost btn-small" data-case="{{ case.id }}" data-adjudicate="{{ claim.id }}" data-decision="confirmed">Confirm</button>
+              <button class="btn btn-ghost btn-small" data-case="{{ case.id }}" data-adjudicate="{{ claim.id }}" data-decision="rejected">Reject</button>
+            </td></tr>
+      {% else %}<tr><td colspan="5" class="muted">No claims recorded.</td></tr>
+      {% endfor %}</tbody></table>
+    </div>
+  </section>
+
+  <section class="dtab-panel" id="tab-contacts" hidden>
+    <div class="grid-2">
+      <div class="slab">
+        <h2 class="chapter">Contact Integrity</h2>
+        <table><tbody>
+        {% for email, chk in metrics.contact_checks.emails.items() %}
+          <tr><td class="mono">{{ email }}</td><td>{{ chk.syntax }} · MX {{ chk.mx }}{% if chk.disposable %} · Disposable{% endif %}</td></tr>
+          <tr><td colspan="2" class="secondary">{{ chk.summary }}</td></tr>
+        {% endfor %}
+        {% for phone, chk in metrics.contact_checks.phones.items() %}
+          <tr><td class="mono">{{ chk.e164 or phone }}</td>
+              <td>{{ 'VALID' if chk.valid else 'UNCHECKED' }} · {{ chk.country }} · {{ chk.line_type }}</td></tr>
+          <tr><td colspan="2" class="secondary">{{ chk.summary }}</td></tr>
+        {% endfor %}
+        {% if not metrics.contact_checks.emails and not metrics.contact_checks.phones %}
+          <tr><td class="muted">No email or phone declared in the CV.</td></tr>
+        {% endif %}
+        </tbody></table>
+        {% if actions and not redacted %}
+        <h3>One-Click Contact</h3>
+        <div class="action-bar">
+          {% for action in actions %}
+          <a class="action-btn" href="{{ action.url }}" target="_blank" rel="noopener">
+            {{ action.label }}{% if action.note %} · {{ action.note }}{% endif %}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if not redacted %}
+        <h3>Candidate Proof of Possession</h3>
+        <p class="secondary">Send a six-digit confirmation code by email or WhatsApp.
+          Once confirmed, the verdict upgrades to VERIFIED (SELF-ATTESTED).</p>
+        <button class="btn btn-outline btn-small" id="issue-verify-code" data-case="{{ case.id }}">
+          Generate Confirmation Code</button>
+        <div id="verify-code-out" hidden>
+          <p>Code: <strong class="mono" id="verify-code"></strong></p>
+          <p class="muted" id="verify-email-note"></p>
+          <p><a class="btn btn-small" id="verify-whatsapp" href="#" target="_blank" rel="noopener">Send via WhatsApp</a>
+             <a class="btn btn-ghost btn-small" id="verify-link" href="#" target="_blank" rel="noopener">Open Confirmation Page</a></p>
+        </div>
+        {% endif %}
+      </div>
+      <div>
+        <div class="slab">
+          <h2 class="chapter">Reply Packet</h2>
+          {% if redacted %}<p class="muted">Redacted.</p>{% else %}
+          <textarea id="reply-packet" rows="10" readonly>{{ reply_packet_text }}</textarea>
+          <button class="btn btn-outline btn-small" type="button" id="copy-reply">Copy Reply Packet</button>
+          {% endif %}
+        </div>
+        <div class="slab">
+          <h2 class="chapter">Audit Trail</h2>
+          <p>Chain integrity:
+            {% if chain_valid %}<span class="stamp stamp-laurel">Intact</span>
+            {% else %}<span class="stamp stamp-crimson">Tampered</span>{% endif %}
+            <span class="mono muted">{{ chain_count }} entries</span></p>
+          <table><tbody>{% for entry in audit_rows %}
+            <tr><td class="mono small">{{ entry.created_at }}</td>
+                <td class="mono small">{{ entry.action }}</td>
+                <td class="secondary">{{ entry.note }}</td></tr>
+          {% endfor %}</tbody></table>
+          {% if not redacted %}
+          <form id="note-form" data-case="{{ case.id }}">
+            <label for="note-input">Reviewer Note</label>
+            <div class="note-row">
+              <input id="note-input" placeholder="Record a determination or observation">
+              <button class="btn btn-outline btn-small" type="submit">Append</button>
+            </div>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
